@@ -2850,15 +2850,16 @@ window.Quarto = {
 <h1>5. Choosing by AICc</h1>
 <section id="aic" class="level2">
 <h2 class="anchored" data-anchor-id="aic">AIC: fit plus a charge for every estimated value</h2>
-<p>The likelihood chooses values <em>within</em> a form. To compare <em>different</em> forms, we need a score that also charges for flexibility, because a form with more parameters can usually fit the training data a little better. Akaike’s Information Criterion adds that charge, in color:</p>
+<p>The likelihood chooses values <em>within</em> a form. To compare <em>different</em> forms, the likelihood alone is not enough: a form with more estimated values can usually fit the training data a little better, even when the extra values only fit noise.</p>
+<p>Akaike (1974) asked which model would predict <em>new</em> data from the same process best. He measured that by the information a model loses about the process it approximates, hence the name <em>information criterion</em>. The maximized log-likelihood is measured on the data the model was fitted to, so it flatters the model: on average it overstates the score on new data by about one point for every estimated value. Subtracting that flattery, <span class="math inline">\(\log L-k\)</span>, gives a fair estimate. Multiplying by <span class="math inline">\(-2\)</span>, a convention inherited from likelihood-ratio tests, makes lower better:</p>
 <p><span class="math display">\[
-\text{AIC} = -2\log(L)\textcolor{#B5471E}{{}+2k}
+\text{AIC} = -2\,(\log L\textcolor{#B5471E}{{}-k}) = -2\log(L)\textcolor{#B5471E}{{}+2k}
 \]</span></p>
 <ul>
-<li><span class="math inline">\(L\)</span> is the maximized likelihood of the model.</li>
-<li><span class="math inline">\(k\)</span> is the number of values that have been estimated: parameters and free initial states, <strong>including the residual variance</strong>. It measures the complexity of the model.</li>
+<li><span class="math inline">\(L\)</span> is the likelihood of <a href="#likelihood">section 4</a> at the best settings; <span class="math inline">\(\log L\)</span> is the <code>log_lik</code> that <code>glance()</code> reports.</li>
+<li><span class="math inline">\(k\)</span> is the number of values that have been estimated: weights, free initial states and <strong>the residual variance</strong>. <a href="#example-1">Reading the selected model</a> counts them for holiday trips.</li>
 </ul>
-<p>Among comparable candidates, prefer the smaller AIC. Improving fit lowers the first term, while every extra estimated value adds 2. Here <span class="math inline">\(k\)</span> includes the variance, unlike the <span class="math inline">\(K\)</span> in the residual-scale correction of Session 16 on fitting SES.</p>
+<p>Among comparable candidates, prefer the smaller AIC. Here <span class="math inline">\(k\)</span> includes the variance, unlike the <span class="math inline">\(K\)</span> in the residual-scale correction of Session 16 on fitting SES.</p>
 </section>
 <section id="aicc" class="level2">
 <h2 class="anchored" data-anchor-id="aicc">AICc: the bias-corrected AIC</h2>
@@ -2928,9 +2929,48 @@ Model: ETS(M,N,A)
 <li><strong>M, multiplicative errors.</strong> Misses scale with the level. <code>report()</code> rounds <span class="math inline">\(\sigma^2\)</span> to 0.0022 (0.00215 before rounding), so a one-step relative miss has a standard deviation of about <span class="math inline">\(\sqrt{0.00215}\approx0.046\)</span>, or 4.6% of the prediction.</li>
 <li><strong>N, no trend.</strong> The forecasts carry no slope.</li>
 <li><strong>A, additive seasonality.</strong> Each quarter’s effect is a fixed number of trips. The initial seasonal states put Q1 about 1.52 million trips above the level and Q3 about 0.69 million below it. As in Session 18 on Holt-Winters, <code>tidy()</code> lists them backward in time: <code>s[-3]</code> is Q1 and <code>s[0]</code> is Q4.</li>
-<li><strong>The weights.</strong> <span class="math inline">\(\alpha\approx0.35\)</span> lets the level adapt, while <span class="math inline">\(\gamma\approx0.0001\)</span> means that the seasonal pattern barely changes over the twenty years.</li>
+<li><strong>The weights.</strong> <span class="math inline">\(\alpha\approx0.35\)</span> lets the level adapt. <span class="math inline">\(\gamma\)</span> is essentially zero (0.0001), so the seasonal pattern stays fixed over the twenty years.</li>
 </ul>
-<p><strong>Counting <span class="math inline">\(k\)</span>.</strong> <code>glance()</code> computes the AIC with <span class="math inline">\(k=7\)</span> for this model: <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\gamma\)</span>, the initial level <span class="math inline">\(\ell_0\)</span>, three free initial seasonal states and the innovation variance <span class="math inline">\(\sigma^2\)</span>. Then AIC <span class="math inline">\(=-2(-106.114)+2\times7=226.23\)</span>, as <code>glance()</code> reports. The <a href="#calculator">calculator comparison</a> supplies <span class="math inline">\(k\)</span> for its models.</p>
+<p><strong>Counting <span class="math inline">\(k\)</span>.</strong> <code>glance()</code> computes the AIC with <span class="math inline">\(k=7\)</span> for this model:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\alpha\)</span></th>
+<th><span class="math inline">\(\gamma\)</span></th>
+<th><span class="math inline">\(\ell_0\)</span></th>
+<th><span class="math inline">\(s_1, s_2, s_3\)</span></th>
+<th><span class="math inline">\(\sigma^2\)</span></th>
+<th><span class="math inline">\(k\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>level weight</td>
+<td>seasonal weight</td>
+<td>initial level</td>
+<td>free initial seasonal states</td>
+<td>innovation variance</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td><strong>7</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\gamma\)</span> counts although its estimate is essentially zero: <code>ETS()</code> estimated it. Then AIC <span class="math inline">\(=-2\,(-106.114-7)=226.23\)</span>, as <code>glance()</code> reports. The <a href="#calculator">calculator comparison</a> supplies <span class="math inline">\(k\)</span> for its models.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="Why three seasonal states, not four">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3253,7 +3293,7 @@ Model: ETS(M,N,A)
 <tr class="even">
 <td>Fit</td>
 <td>maximum likelihood</td>
-<td><span class="math inline">\(\alpha\approx0.35\)</span>, <span class="math inline">\(\gamma\approx0.0001\)</span>, the initial level and seasonal states, and <span class="math inline">\(\sigma^2\approx0.0022\)</span></td>
+<td><span class="math inline">\(\alpha\approx0.35\)</span>, <span class="math inline">\(\gamma\approx0\)</span> (fixed seasons), the initial level and seasonal states, and <span class="math inline">\(\sigma^2\approx0.0022\)</span></td>
 </tr>
 <tr class="odd">
 <td>Select</td>
