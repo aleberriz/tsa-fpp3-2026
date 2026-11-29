@@ -2626,7 +2626,7 @@ window.Quarto = {
 <section id="state-space" class="level1">
 <h1>3. From a method to a statistical model</h1>
 <p>Start with simple exponential smoothing (SES). We predict <span class="math inline">\(y_t\)</span> from the previous level <span class="math inline">\(\ell_{t-1}\)</span> and then update the level by <span class="math inline">\(\alpha\)</span> times the observed miss <span class="math inline">\(e_t=y_t-\hat y_{t|t-1}\)</span>. This is the <strong>error-correction form</strong> from Session 15 on SES equations. The value <span class="math inline">\(\hat y_{t|t-1}\)</span> is the <strong>prior prediction</strong> because we make it before observing <span class="math inline">\(y_t\)</span>.</p>
-<p>The additive-error model, <span class="math inline">\(ETS(A,N,N)\)</span>, adds an observation equation. It describes the observation as the prior prediction plus a random surprise <span class="math inline">\(\varepsilon_t\)</span>, the <strong>innovation</strong>: this quarter’s miss, a new value every quarter. Its standard deviation <span class="math inline">\(\sigma\)</span> is the typical size of those misses, one number for the whole model, which <code>ETS()</code> estimates. In this model, <span class="math inline">\(\varepsilon_t=y_t-\hat y_{t|t-1}\)</span>, so the miss <span class="math inline">\(e_t\)</span> in the SES update is the same innovation:</p>
+<p>The additive-error model, <span class="math inline">\(ETS(A,N,N)\)</span>, adds an observation equation. It describes the observation as the prior prediction plus a random surprise <span class="math inline">\(\varepsilon_t\)</span>, the <strong>innovation</strong>: this quarter’s error, the miss, a new value every quarter. Its standard deviation <span class="math inline">\(\sigma\)</span> is the typical size of those misses, one number for the whole model, which <code>ETS()</code> estimates. In this model, <span class="math inline">\(\varepsilon_t=y_t-\hat y_{t|t-1}\)</span>, so the miss <span class="math inline">\(e_t\)</span> in the SES update is the same innovation:</p>
 <p><span class="math display">\[
 \begin{align*}
 &amp;\text{Predict } y_t &amp;&amp; \hat y_{t|t-1}=\ell_{t-1}\\
@@ -2668,7 +2668,7 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td>The miss, <span class="math inline">\(\varepsilon_t\)</span></td>
+<td>The error, <span class="math inline">\(\varepsilon_t\)</span></td>
 <td>in trips: <span class="math inline">\(12.6-12.0=0.6\)</span> million</td>
 <td>as a share: <span class="math inline">\(0.6/12.0=0.05\)</span>, 5%</td>
 </tr>
@@ -2878,7 +2878,6 @@ window.Quarto = {
 <li><strong>Additive errors.</strong> Maximizing the likelihood and minimizing SSE pick the same weights and starting values.</li>
 <li><strong>Multiplicative errors.</strong> The two scores differ: the likelihood scores the relative errors and adds a term that converts them back to trips. <code>ETS()</code> maximizes the likelihood in both cases.</li>
 </ul>
-<p><strong>The number R reports.</strong> <code>glance()</code> reports a log-likelihood of -106.11 for this model, not the -44.47 above. R lets <span class="math inline">\(\sigma\)</span> adjust to each candidate’s errors and leaves out a constant that is the same for every model fitted to these 80 quarters, so its log-likelihoods are only meaningful as differences between such models. Section 5 uses R’s numbers. The <a href="#score">appendix</a> shows the formula.</p>
 </section>
 </section>
 <section id="criteria" class="level1">
@@ -2887,7 +2886,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="aic">AIC: fit to new data, with a penalty for overfitting</h2>
 <p>The likelihood chooses values <em>within</em> a form. Comparing <em>different</em> forms asks a different question: not which model fits the past best, but which will predict new data best. AIC estimates that from the training data alone, in three steps:</p>
 <ul>
-<li><strong>Start from the fit, <span class="math inline">\(\log L\)</span>.</strong> It is the log of the likelihood of <a href="#likelihood">section 4</a> at the best settings: the sum of the 80 log heights, one per quarter. Higher means the model made the observed quarters more plausible. <code>glance()</code> reports it as <code>log_lik</code>, -106.114 here rather than the -44.47 of section 4, because it uses the likelihood-maximizing variance and drops a constant shared by every model on these data (<a href="#search">section 4</a>). For AIC, use <code>glance()</code>’s value.</li>
+<li><strong>Start from the fit, <span class="math inline">\(\log L\)</span>.</strong> It is the log of the likelihood of <a href="#likelihood">section 4</a> at the best settings, built from the 80 log heights, one per quarter. Higher means the model made the observed quarters more plausible. <code>glance()</code> reports it as <code>log_lik</code>: -106.114 for this model. That number is not the -44.47 of section 4; the <a href="#score">appendix</a> explains why. For AIC, use <code>glance()</code>’s value.</li>
 <li><strong>Subtract <span class="math inline">\(k\)</span>, a penalty for overfitting.</strong> <span class="math inline">\(\log L\)</span> is optimistic: the model was fitted to these very observations. Every estimated parameter is one more dial <code>ETS()</code> could turn to match them, noise included, and noise does not repeat in new data. Fitting that noise is overfitting. Akaike (1974) showed that, on average, each estimated parameter inflates <span class="math inline">\(\log L\)</span> by about one point that does not carry over to new data. So deduct one point per parameter: <span class="math inline">\(\log L-k\)</span> estimates how the model would score on new data from the same process.</li>
 <li><strong>Multiply by <span class="math inline">\(-2\)</span>, so lower is better.</strong> The minus sign turns a score into a cost, like SSE. The 2 is convention: with additive errors, <span class="math inline">\(-2\log L\)</span> is <span class="math inline">\(T\log(\text{SSE})\)</span> plus a constant, an error total.</li>
 </ul>
@@ -3203,7 +3202,7 @@ Model: ETS(M,N,A)
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>No. The 2018 Q1 interval is [11.54, 13.85], and the 2019 Q1 interval widens to [11.34, 14.05]. The point forecast repeats, but four more quarters of possible surprises can move the level, so the uncertainty grows with the horizon even when the point forecasts repeat. The multiplicative errors are not the reason: the same forecast gives the same percentage spread, as in <a href="#multiplicative-errors">section 3</a>. The difference comes from the horizon.</p>
+<p>No. The 2018 Q1 interval is [11.54, 13.85], and the 2019 Q1 interval widens to [11.34, 14.05]. The point forecast repeats, but four more quarters of possible surprises can move the level, so the uncertainty grows with the horizon even when the point forecasts repeat. The multiplicative errors are not the reason: the same forecast gives the same percentage spread, as in <a href="#multiplicative-errors">section 3</a>. The difference comes from the horizon. With additive errors the answer is the same, and even clearer: the forecast’s size plays no part in the spread, so the horizon is the only difference. The additive version’s interval widens from 1.74 to 2.15 million trips between the two quarters (<a href="#error-forms">below</a>).</p>
 </div>
 </div>
 </div>
@@ -3600,6 +3599,12 @@ Model: ETS(M,N,A)
 \]</span></p>
 <p>which is the last line of <code>loglik_mna()</code> in <a href="#likelihood-slice">the slice</a>, without the constant. <code>fable</code> reports the same quantity. The constant is identical for every model fitted to the same <span class="math inline">\(T\)</span> observations, so it cannot change a comparison.</p>
 <p>For additive errors the term <span class="math inline">\(\sum_t\log\hat y_{t|t-1}\)</span> is absent and <span class="math inline">\(\varepsilon_t\)</span> is the error in units, so the log-likelihood is <span class="math inline">\(-\tfrac{T}{2}\log(\text{SSE})\)</span> plus a constant: the largest likelihood is the smallest SSE. <code>report()</code> prints a <span class="math inline">\(\sigma^2\)</span> that divides by <span class="math inline">\(T\)</span> minus the number of estimated parameters, so it is slightly larger than <span class="math inline">\(\sum_t\varepsilon_t^2/T\)</span>.</p>
+<p><strong>Why <code>glance()</code> reports -106.11, not the -44.47 of section 4.</strong> Section 4 added the logs of 80 density heights drawn with the variance <code>glance()</code> prints, which divides the sum of squared innovations by 74, the 80 quarters less the six fitted weights and initial states. R makes two changes:</p>
+<ol type="1">
+<li><strong>The variance.</strong> It uses the variance that makes the likelihood highest, which divides by 80. With it, the sum of log heights becomes -44.348.</li>
+<li><strong>The constant.</strong> It drops the terms <span class="math inline">\(-\tfrac{T}{2}\big(\log(2\pi/T)+1\big)\)</span>, worth 61.766 for <span class="math inline">\(T=80\)</span>, which leaves -106.114.</li>
+</ol>
+<p>The constant is the same for every model fitted to the same 80 observations, so it cannot change which model has the lower AIC. The variance’s divisor depends on each model’s number of parameters, so a sum of section 4’s heights would not give the AIC differences R reports. Use <code>glance()</code>’s value for AIC, as section 5 does.</p>
 </section>
 <section id="excluded" class="level2">
 <h2 class="anchored" data-anchor-id="excluded">Model combinations that are excluded</h2>
