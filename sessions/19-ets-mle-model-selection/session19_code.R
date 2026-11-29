@@ -172,6 +172,14 @@ widths |>
   as_tibble() |>
   select(.model, Quarter, .mean, width)
 
+fit_errors |>
+  forecast(h = 8) |>
+  autoplot(aus_holidays |> filter(year(Quarter) >= 2016)) +
+  facet_wrap(vars(.model)) +
+  scale_x_yearquarter(date_breaks = "1 year", date_labels = "%Y") +
+  labs(title = "Same forecasts, two kinds of uncertainty",
+       y = "Overnight trips (millions)")
+
 widths |>
   ggplot(aes(x = Quarter, y = width, colour = .model)) +
   geom_line() +
