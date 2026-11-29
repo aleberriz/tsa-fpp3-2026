@@ -2727,6 +2727,8 @@ window.Quarto = {
 </div>
 <p>The last four training quarters show steps 1 and 2. Each panel is one quarter’s curve, centered on its prediction; the vertical line is what happened, and the dot is the height there:</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code for the figure</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> four_quarters <span class="sc">|&gt;</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reframe</span>(<span class="at">y =</span> <span class="fu">seq</span>(.fitted <span class="sc">-</span> <span class="dv">3</span> <span class="sc">*</span> sd, <span class="fu">max</span>(Trips <span class="sc">+</span> <span class="fl">0.3</span>, .fitted <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> sd), <span class="at">length.out =</span> <span class="dv">200</span>),</span>
@@ -2742,6 +2744,7 @@ window.Quarto = {
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> scales<span class="sc">::</span><span class="fu">breaks_width</span>(<span class="dv">1</span>)) <span class="sc">+</span></span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Each quarter&#39;s curve, read at what happened&quot;</span>,</span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Overnight trips (millions)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Density&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
