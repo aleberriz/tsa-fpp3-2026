@@ -2679,12 +2679,12 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>One-step standard deviation in trips</td>
-<td><span class="math inline">\(\sigma\)</span>, the same at any level</td>
-<td>forecast <span class="math inline">\(\times\ \sigma\)</span>: larger in big quarters</td>
+<td><span class="math inline">\(\sigma\)</span>, whatever the forecast: 0.44 million at 12.21; 0.44 at 10</td>
+<td>forecast <span class="math inline">\(\times\ \sigma\)</span>: <span class="math inline">\(12.21\times4.64\%\approx0.57\)</span> million; 0.46 at 10</td>
 </tr>
 </tbody>
 </table>
-<p>With the same <span class="math inline">\(\alpha\)</span> and the same level, both forms move the level to the same value, so they make the same next forecast. Multiplying out the level update shows why: <span class="math inline">\(\ell_{t-1}(1+\alpha\varepsilon_t)=\ell_{t-1}+\alpha(y_t-\hat y_{t|t-1})\)</span>, the SES rule of Session 15. What the error letter changes is the one-step standard deviation in trips. In the holiday-trips model, <span class="math inline">\(\sigma\)</span> is about 4.6% (<a href="#example-1">section 5</a>); it stays 4.6%, while forecast <span class="math inline">\(\times\ \sigma\)</span> is about 0.57 million trips after this update and 0.46 million in a 10-million quarter. <a href="#by-hand">The appendix</a> has another update to try in both forms.</p>
+<p>With the same <span class="math inline">\(\alpha\)</span> and the same level, both forms move the level to the same value, so they make the same next forecast. Multiplying out the level update shows why: <span class="math inline">\(\ell_{t-1}(1+\alpha\varepsilon_t)=\ell_{t-1}+\alpha(y_t-\hat y_{t|t-1})\)</span>, the SES rule of Session 15. What the error letter changes is the one-step standard deviation in trips. In the holiday-trips model, <span class="math inline">\(\sigma\)</span> is about 4.6% (<a href="#example-1">section 5</a>); it stays 4.6%, while forecast <span class="math inline">\(\times\ \sigma\)</span> is about 0.57 million trips after this update and 0.46 million in a 10-million quarter. The additive version of the same model, fitted in <a href="#error-forms">section 7</a>, has <span class="math inline">\(\sigma\)</span> of about 0.44 million trips at any level. <a href="#by-hand">The appendix</a> has another update to try in both forms.</p>
 <p>But when <code>ETS()</code> fits the two versions separately, it scores their errors differently and can pick different weights and starting levels. That can change their point forecasts. Their prediction intervals can differ even when the point forecasts agree. With multiplicative errors, a surprise of a given percentage means more trips when the forecast is high: <a href="#likelihood">section 4</a> uses that spread to score the fit, and <a href="#error-forms">section 7</a> shows it in the intervals.</p>
 <p>Multiplicative errors need <strong>strictly positive</strong> data. <code>ETS()</code> does not consider them for a series with zeros or negative values; the <a href="#zeros">appendix</a> explains why a transformation does not simply fix that.</p>
 </section>
