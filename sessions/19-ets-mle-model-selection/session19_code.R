@@ -42,32 +42,6 @@ fit_letters |>
   labs(title = "N, N is flat; a trend adds a slope; a season adds the quarters",
        y = "Overnight trips (millions)", colour = "Model")
 
-# 3. From a method to a statistical model ----
-
-## What the error letter changes in R ----
-fit_errors <- aus_holidays |>
-  model(
-    additive       = ETS(Trips ~ error("A") + trend("N") + season("A")),
-    multiplicative = ETS(Trips ~ error("M") + trend("N") + season("A"))
-  )
-
-widths <- fit_errors |>
-  forecast(h = 8) |>
-  hilo(level = 95) |>
-  unpack_hilo(`95%`) |>
-  mutate(width = `95%_upper` - `95%_lower`)
-
-widths |>
-  as_tibble() |>
-  select(.model, Quarter, .mean, width)
-
-widths |>
-  ggplot(aes(x = Quarter, y = width, colour = .model)) +
-  geom_line() +
-  geom_point() +
-  labs(title = "Additive errors widen steadily; multiplicative errors follow the season",
-       y = "Width of the 95% interval (millions of trips)", colour = "Errors")
-
 # 4. Fitting by likelihood ----
 
 ## Score each prediction's distribution at its observation ----
@@ -77,24 +51,58 @@ quarter_scores <- augment(fit) |>
   mutate(sd = .fitted * sqrt(sigma2),
          height = dnorm(Trips, mean = .fitted, sd = sd))
 
-three_quarters <- quarter_scores |>
-  filter(between(Quarter, yearquarter("2017 Q1"), yearquarter("2017 Q3")))
+four_quarters <- quarter_scores |> filter(year(Quarter) == 2017)
+one_quarter <- four_quarters |> filter(Quarter == yearquarter("2017 Q1"))
 
-one_quarter <- three_quarters |> filter(Quarter == yearquarter("2017 Q1"))
+curves <- four_quarters |>
+  as_tibble() |>
+  reframe(y = seq(.fitted - 3 * sd, max(Trips + 0.3, .fitted + 3 * sd), length.out = 200),
+          density = dnorm(y, .fitted, sd), .by = Quarter)
 
-tibble(y = seq(10.3, 13.8, by = 0.01)) |>
-  mutate(density = dnorm(y, one_quarter$.fitted, one_quarter$sd)) |>
+curves |>
   ggplot(aes(x = y, y = density)) +
   geom_line() +
-  geom_vline(xintercept = one_quarter$Trips) +
-  annotate("point", x = one_quarter$Trips, y = one_quarter$height, colour = "#B5471E") +
-  labs(title = "Step 2. Read the density at the observed value in 2017 Q1",
+  geom_vline(aes(xintercept = Trips), data = as_tibble(four_quarters)) +
+  geom_point(aes(x = Trips, y = height), data = as_tibble(four_quarters),
+             colour = "#B5471E", size = 2.5) +
+  facet_wrap(~ Quarter, nrow = 1, scales = "free_x") +
+  scale_x_continuous(breaks = scales::breaks_width(1)) +
+  labs(title = "Each quarter's curve, read at what happened",
        x = "Overnight trips (millions)", y = "Density")
 
-three_quarters |>
+four_quarters |>
   as_tibble() |>
   select(Quarter, `Prediction (millions)` = .fitted, `Observed (millions)` = Trips,
          `Density height` = height) |>
+  knitr::kable(digits = 3)
+
+## From the SSE search to the likelihood search ----
+est <- fit |> tidy() |> select(term, estimate) |> deframe()
+
+predict_mna <- function(alpha, y = aus_holidays$Trips) {
+  level  <- est[["l[0]"]]
+  season <- est[c("s[-3]", "s[-2]", "s[-1]", "s[0]")]  # Q1 to Q4 before 1998 Q1
+  pred <- numeric(length(y))
+  for (t in seq_along(y)) {
+    pred[t] <- level + season[1]                    # predict y_t
+    level   <- level + alpha * (y[t] - pred[t])     # update the level
+    season  <- c(season[-1], season[1] + est[["gamma"]] * (y[t] - pred[t]))  # update the season
+  }
+  pred
+}
+
+alpha_scores <- bind_rows(lapply(c(0.10, est[["alpha"]], 0.70), function(a)
+  as_tibble(aus_holidays) |>
+    mutate(alpha = round(a, 2), pred = predict_mna(a),
+           height = dnorm(Trips, pred, pred * sqrt(sigma2)))))
+
+alpha_scores |>
+  filter(year(Quarter) == 2017) |>
+  mutate(Quarter = format(Quarter)) |>
+  select(alpha, Quarter, height) |>
+  pivot_wider(names_from = Quarter, values_from = height) |>
+  left_join(alpha_scores |> summarise(`log-likelihood` = sum(log(height)), .by = alpha),
+            by = "alpha") |>
   knitr::kable(digits = 3)
 
 # 5. Choosing by AICc ----
@@ -147,6 +155,38 @@ fc |>
   labs(title = "Australian domestic tourism: forecast intervals",
        y = "Overnight trips (millions)")
 
+## What the error letter changes in the intervals ----
+fit_errors <- aus_holidays |>
+  model(
+    additive       = ETS(Trips ~ error("A") + trend("N") + season("A")),
+    multiplicative = ETS(Trips ~ error("M") + trend("N") + season("A"))
+  )
+
+widths <- fit_errors |>
+  forecast(h = 8) |>
+  hilo(level = 95) |>
+  unpack_hilo(`95%`) |>
+  mutate(width = `95%_upper` - `95%_lower`)
+
+widths |>
+  as_tibble() |>
+  select(.model, Quarter, .mean, width)
+
+fit_errors |>
+  forecast(h = 8) |>
+  autoplot(aus_holidays |> filter(year(Quarter) >= 2016)) +
+  facet_wrap(vars(.model)) +
+  scale_x_yearquarter(date_breaks = "1 year", date_labels = "%Y") +
+  labs(title = "Same forecasts, two kinds of uncertainty",
+       y = "Overnight trips (millions)")
+
+widths |>
+  ggplot(aes(x = Quarter, y = width, colour = .model)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "Additive errors widen steadily; multiplicative errors follow the season",
+       y = "Width of the 95% interval (millions of trips)", colour = "Errors")
+
 # Exercise 2 ----
 aus_holidays_total <- tourism |>
   filter(Purpose == "Holiday") |>
@@ -166,18 +206,10 @@ h02 |> autoplot(Cost)
 ## A slice through the likelihood search ----
 # The selected ETS(M,N,A), under its own name in case fit was reused.
 fit_auto <- fit_open |> select(auto)
-est <- fit_auto |> tidy() |> select(term, estimate) |> deframe()
 
 loglik_mna <- function(alpha, y = aus_holidays$Trips) {
-  level  <- est[["l[0]"]]
-  season <- est[c("s[-3]", "s[-2]", "s[-1]", "s[0]")]  # Q1 to Q4 before 1998 Q1
-  pred <- err <- numeric(length(y))
-  for (t in seq_along(y)) {
-    pred[t] <- level + season[1]                    # predict y_t
-    err[t]  <- (y[t] - pred[t]) / pred[t]           # relative error
-    level   <- level + alpha * (y[t] - pred[t])     # update the level
-    season  <- c(season[-1], season[1] + est[["gamma"]] * (y[t] - pred[t]))  # update the season
-  }
+  pred <- predict_mna(alpha, y)
+  err  <- (y - pred) / pred                                  # relative errors
   -0.5 * (length(y) * log(sum(err^2)) + 2 * sum(log(pred)))  # fable's log-likelihood
 }
 
