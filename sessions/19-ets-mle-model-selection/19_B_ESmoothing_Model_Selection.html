@@ -2850,16 +2850,16 @@ window.Quarto = {
 <h1>5. Choosing by AICc</h1>
 <section id="aic" class="level2">
 <h2 class="anchored" data-anchor-id="aic">AIC: fit plus a charge for every estimated value</h2>
-<p>The likelihood chooses values <em>within</em> a form. To compare <em>different</em> forms, the likelihood alone is not enough: a form with more estimated values can usually fit the training data a little better, even when the extra values only fit noise.</p>
-<p>Akaike (1974) asked which model would predict <em>new</em> data from the same process best. He measured that by the information a model loses about the process it approximates, hence the name <em>information criterion</em>. The maximized log-likelihood is measured on the data the model was fitted to, so it flatters the model: on average it overstates the score on new data by about one point for every estimated value. Subtracting that flattery, <span class="math inline">\(\log L-k\)</span>, gives a fair estimate. Multiplying by <span class="math inline">\(-2\)</span>, a convention inherited from likelihood-ratio tests, makes lower better:</p>
+<p>The likelihood chooses values <em>within</em> a form. Comparing <em>different</em> forms asks a different question: not which model fits the past best, but which will predict the next quarters best. AIC estimates that from the training data alone, in three steps:</p>
+<ul>
+<li><strong>Start from the fit, <span class="math inline">\(\log L\)</span>.</strong> It is the log of the likelihood of <a href="#likelihood">section 4</a> at the best settings: the sum of the 80 log heights, one per quarter. Higher means the model made the observed quarters more plausible. <code>glance()</code> reports it as <code>log_lik</code>.</li>
+<li><strong>Subtract <span class="math inline">\(k\)</span>, because <span class="math inline">\(\log L\)</span> is optimistic.</strong> The model was fitted to these very quarters. Every estimated value is one more dial <code>ETS()</code> could turn to match them, noise included, and noise does not repeat in new quarters. Akaike (1974) showed that, on average, each estimated value adds about one point of <span class="math inline">\(\log L\)</span> that does not carry over to new data. So <span class="math inline">\(\log L-k\)</span> estimates how the model would score on new quarters from the same process.</li>
+<li><strong>Multiply by <span class="math inline">\(-2\)</span>, so lower is better.</strong> The minus sign turns a score into a cost, like SSE. The 2 is convention: with additive errors, <span class="math inline">\(-2\log L\)</span> is <span class="math inline">\(T\log(\text{SSE})\)</span> plus a constant, an error total.</li>
+</ul>
 <p><span class="math display">\[
 \text{AIC} = -2\,(\log L\textcolor{#B5471E}{{}-k}) = -2\log(L)\textcolor{#B5471E}{{}+2k}
 \]</span></p>
-<ul>
-<li><span class="math inline">\(L\)</span> is the likelihood of <a href="#likelihood">section 4</a> at the best settings; <span class="math inline">\(\log L\)</span> is the <code>log_lik</code> that <code>glance()</code> reports.</li>
-<li><span class="math inline">\(k\)</span> is the number of values that have been estimated: weights, free initial states and <strong>the residual variance</strong>. <a href="#example-1">Reading the selected model</a> counts them for holiday trips.</li>
-</ul>
-<p>Among comparable candidates, prefer the smaller AIC. Here <span class="math inline">\(k\)</span> includes the variance, unlike the <span class="math inline">\(K\)</span> in the residual-scale correction of Session 16 on fitting SES.</p>
+<p><span class="math inline">\(k\)</span> is the number of values that have been estimated: weights, free initial states and <strong>the residual variance</strong>. <a href="#example-1">Reading the selected model</a> counts them for holiday trips. Among comparable candidates, prefer the smaller AIC. Here <span class="math inline">\(k\)</span> includes the variance, unlike the <span class="math inline">\(K\)</span> in the residual-scale correction of Session 16 on fitting SES.</p>
 </section>
 <section id="aicc" class="level2">
 <h2 class="anchored" data-anchor-id="aicc">AICc: the bias-corrected AIC</h2>
@@ -3402,7 +3402,7 @@ Model: ETS(M,N,A)
 <p><span id="before-class"></span> In likelihood fitting, we keep the observations fixed and ask which model settings make them more plausible.</p>
 <ol type="1">
 <li><strong>Prediction and uncertainty belong together.</strong> A forecast of 100 with a standard deviation of 2 describes a different distribution from a forecast of 100 with a standard deviation of 20.</li>
-<li><strong>Density is not a probability at a point.</strong> For continuous data, likelihood uses the heights of probability density curves at the observations. These heights need not be below one.</li>
+<li><strong>Density is not a probability at a point.</strong> For continuous data, likelihood uses the heights of probability density curves at the observations. A height is probability <em>per unit</em> of <span class="math inline">\(y\)</span>: the probability of an interval is the area under the curve over it, and over a narrow window that area is about height times width. In <a href="#likelihood">section 4</a>, 2017 Q1’s height is 0.59 per million trips, so the chance of landing within 0.05 million of the observed 12.41 is about 0.59 <span class="math inline">\(\times\)</span> 0.1 = 0.059 (the exact area is 0.059). The probability of the exact value is zero. Heights need not be below one: a narrow curve must be tall to keep its total area at one. Comparing heights still compares probabilities, because the window width is the same for every candidate on the same data.</li>
 <li><strong>A time series uses conditional densities.</strong> At each date, predict using earlier information; evaluate that observation under its conditional distribution. Multiply those densities to obtain the likelihood, or add their logarithms to obtain the log-likelihood.</li>
 <li><strong>Fit and complexity are separate questions.</strong> Fitting chooses a model’s parameters. Model selection also asks whether extra flexibility earns its place.</li>
 <li><strong>Forecast evaluation asks a different question.</strong> AICc, defined in <a href="#aicc">Section 5</a>, is a fit score with a penalty for extra parameters. Like the SSE in Session 16 on fitting SES, it is computed on the training data, whereas rolling-origin evaluation, as in Session 14 on cross-validation, measures actual forecast errors at specified horizons.</li>
