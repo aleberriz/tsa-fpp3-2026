@@ -2366,7 +2366,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#criteria" id="toc-criteria" class="nav-link" data-scroll-target="#criteria">5. Choosing by AICc</a>
   <ul>
-  <li><a href="#aic" id="toc-aic" class="nav-link" data-scroll-target="#aic">AIC: fit plus a charge for every estimated value</a></li>
+  <li><a href="#aic" id="toc-aic" class="nav-link" data-scroll-target="#aic">AIC: fit to new data, with a penalty for overfitting</a></li>
   <li><a href="#aicc" id="toc-aicc" class="nav-link" data-scroll-target="#aicc">AICc: the bias-corrected AIC</a></li>
   <li><a href="#example-1" id="toc-example-1" class="nav-link" data-scroll-target="#example-1">Reading the selected model</a></li>
   <li><a href="#automatic" id="toc-automatic" class="nav-link" data-scroll-target="#automatic">Automatic ETS model selection</a>
@@ -2849,7 +2849,7 @@ window.Quarto = {
 <section id="criteria" class="level1">
 <h1>5. Choosing by AICc</h1>
 <section id="aic" class="level2">
-<h2 class="anchored" data-anchor-id="aic">AIC: fit plus a charge for every estimated value</h2>
+<h2 class="anchored" data-anchor-id="aic">AIC: fit to new data, with a penalty for overfitting</h2>
 <p>The likelihood chooses values <em>within</em> a form. Comparing <em>different</em> forms asks a different question: not which model fits the past best, but which will predict the next quarters best. AIC estimates that from the training data alone, in three steps:</p>
 <ul>
 <li><strong>Start from the fit, <span class="math inline">\(\log L\)</span>.</strong> It is the log of the likelihood of <a href="#likelihood">section 4</a> at the best settings: the sum of the 80 log heights, one per quarter. Higher means the model made the observed quarters more plausible. <code>glance()</code> reports it as <code>log_lik</code>.</li>
@@ -2983,7 +2983,7 @@ Model: ETS(M,N,A)
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>tidy()</code> lists four initial seasonal states, but they are constrained to sum to zero (<span class="math inline">\(1.519-0.293-0.688-0.538\approx0\)</span>), so the fourth follows from the other three and is not a separate estimate. With monthly data, eleven of the twelve are free.</p>
+<p>The level and four seasonal values hold one number more than the data can pin down. A level of 10 with seasonal values <span class="math inline">\(+2, -1, 0, -1\)</span> predicts 12, 9, 10, 9; a level of 9 with <span class="math inline">\(+3, 0, +1, 0\)</span> predicts exactly the same, so no data can tell the two apart. <code>ETS()</code> removes that freedom with a rule: the four seasonal values add to zero, so each one says how far its quarter sits from the level. Once the optimizer has chosen three, the fourth is minus their sum, and <span class="math inline">\(k\)</span> counts only the values the optimizer chooses. <code>tidy()</code> still lists all four, and they add to zero (<span class="math inline">\(1.519-0.293-0.688-0.538\approx0\)</span>). With monthly data, eleven of the twelve are free.</p>
 </div>
 </div>
 </div>
@@ -3000,7 +3000,7 @@ Model: ETS(M,N,A)
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><span class="math inline">\(ETS(M,N,A)\)</span>: <span class="math inline">\(212.23+14=226.23\)</span>. <span class="math inline">\(ETS(M,A,A)\)</span>: <span class="math inline">\(208.53+18=226.53\)</span>. The trend raises the log-likelihood by 1.85, so the fit term falls by 3.70, but the penalty rises by 4. The AIC therefore keeps the model without a trend, narrowly. With 80 quarters, the AICc charges more for each extra parameter and widens the gap, 227.78 against 229.10:</p>
+<p><span class="math inline">\(ETS(M,N,A)\)</span>: <span class="math inline">\(-2\,(-106.114-7)=226.23\)</span>. <span class="math inline">\(ETS(M,A,A)\)</span>: <span class="math inline">\(-2\,(-104.265-9)=226.53\)</span>. The trend raises log L by 1.85 points, but its two extra estimates cost 2 points: the gain does not cover the cost, so the AIC keeps the model without a trend, narrowly. In the multiplied-out form, <span class="math inline">\(-2\log L+2k\)</span>, the same numbers read <span class="math inline">\(212.23+14\)</span> and <span class="math inline">\(208.53+18\)</span>. With 80 quarters, the AICc charges more for each extra parameter and widens the gap, 227.78 against 229.10:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fit_trend <span class="ot">&lt;-</span> aus_holidays <span class="sc">|&gt;</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">model</span>(</span>
@@ -3055,7 +3055,7 @@ Model: ETS(M,N,A)
 <section id="ic-vs-cv" class="level2">
 <h2 class="anchored" data-anchor-id="ic-vs-cv">When AICc can compare models</h2>
 <p>Use AICc between models fitted to the <strong>same observations on the same response scale</strong>, as all 15 holiday-trip models are. The A-error and M-error models can be compared because both likelihoods are densities of the same <span class="math inline">\(y\)</span>, although their residuals are on different scales. Do not compare the reported AICc of a model for <code>y</code> with one for <code>log(y)</code>: the likelihoods are of different variables.</p>
-<p>When that comparability is in doubt, or when the decision depends on a particular horizon, compare forecasts on held-out data instead, with rolling-origin evaluation from Session 14 on cross-validation. That is also the way to separate close candidates, such as the top three for holiday trips. The <a href="#comparability">appendix</a> gives the general condition.</p>
+<p>When that comparability is in doubt, or when the decision depends on a particular horizon, compare forecasts on held-out data instead: a test set, as in Session 13 on train/test accuracy, or rolling-origin evaluation from Session 14 on cross-validation. That is also the way to separate close candidates, such as the top three for holiday trips. The <a href="#comparability">appendix</a> gives the general condition.</p>
 </section>
 </section>
 <section id="diagnostics" class="level1">
@@ -3096,7 +3096,7 @@ Model: ETS(M,N,A)
 <li><strong>Spread (time plot).</strong> From 1998 to 2004 the misses stay within about ±6%; from 2005 on they reach about ±10%. The spread is not constant, which matters for the width of the intervals.</li>
 <li><strong>Autocorrelation (ACF and Ljung–Box).</strong> Only the bar at lag 14 crosses the band, and the Ljung–Box test with lag 8, twice the quarterly period, gives p = 0.58. There is little evidence of autocorrelation at short lags.</li>
 <li><strong>Distribution shape (histogram).</strong> Roughly symmetric around zero. As in Session 12 on prediction intervals, normality matters for the intervals, not for the point forecasts.</li>
-<li><strong>What the model still misses.</strong> 11 of the last 12 innovations are positive. The series rises from 2015, and a model without a trend keeps predicting too little, so its forecasts start from slightly behind.</li>
+<li><strong>What the model still misses.</strong> 11 of the last 12 innovations are positive. The series rises from 2015, and a model without a trend keeps predicting too little, so its forecasts start from slightly behind. This is the cost of the trend that AIC narrowly left out in <a href="#example-1">section 5</a>: AIC scores all 80 quarters, while the forecasts start from the last few.</li>
 </ul>
 </div>
 </div>
@@ -3267,7 +3267,7 @@ Model: ETS(M,N,A)
 <li><strong>Additive errors:</strong> the width grows steadily with the horizon, from 1.74 million trips in 2018 Q1 to 2.42 in 2019 Q4. A surprise has the same spread in trips whatever the quarter.</li>
 <li><strong>Multiplicative errors:</strong> the width follows the season. It is largest in Q1, the peak, and <em>falls</em> from 2018 Q1 to 2018 Q2 although the horizon grows, because Q2 forecasts fewer trips and a proportional surprise is then smaller in trips. Compare the same quarter a year later and it grows: 2.31 in 2018 Q1, 2.71 in 2019 Q1. So compare quarters a year apart, not neighbors.</li>
 </ul>
-<p><strong>Why are the multiplicative intervals wider here?</strong> Both models describe the same past misses, one in trips and one as a percentage. <span class="math inline">\(\sigma=4.6\%\)</span> of the average level over 1998 to 2017, 9.54 million trips, is 0.44 million, about the additive model’s one-step standard deviation, 0.44. The forecasts sit above that average, so the same percentage is more trips. Forecasting from a trough, the multiplicative intervals would be narrower. What always holds is the shape: multiplicative widths follow the forecast level; additive widths do not.</p>
+<p><strong>Why are the multiplicative intervals wider here?</strong> Both models describe the same past misses, one in trips and one as a percentage. <span class="math inline">\(\sigma=4.6\%\)</span> of the average level over 1998 to 2017, 9.54 million trips, is 0.44 million, about the additive model’s one-step standard deviation, 0.44. The forecasts sit above that average, so the same percentage is more trips. Forecasting from a trough, the multiplicative intervals would be narrower. What always holds is the shape: multiplicative widths follow the forecast level; additive widths do not. The fan chart above, from the selected model, draws the multiplicative widths.</p>
 </section>
 <section id="recap" class="level2">
 <h2 class="anchored" data-anchor-id="recap">The route for holiday trips</h2>
@@ -3312,7 +3312,7 @@ Model: ETS(M,N,A)
 </tr>
 </tbody>
 </table>
-<p>Suppose the decision is next summer’s capacity. The AICc barely separates the three leading candidates, and the residuals say the selected model lags a rising series. Held-out evidence settles that kind of close call: compare the candidates’ forecast errors at the horizon of the decision, with rolling-origin evaluation, before committing to one.</p>
+<p>Suppose the decision is next summer’s capacity. The AICc barely separates the three leading candidates, and the residuals say the selected model lags a rising series. Held-out evidence settles that kind of close call: compare the candidates’ forecast errors at the horizon of the decision, on a test set or with rolling-origin evaluation, before committing to one.</p>
 </section>
 </section>
 <section id="exercise-1" class="level1">
