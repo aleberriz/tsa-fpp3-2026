@@ -2626,7 +2626,7 @@ window.Quarto = {
 <section id="state-space" class="level1">
 <h1>3. From a method to a statistical model</h1>
 <p>Start with simple exponential smoothing (SES). We predict <span class="math inline">\(y_t\)</span> from the previous level <span class="math inline">\(\ell_{t-1}\)</span> and then update the level by <span class="math inline">\(\alpha\)</span> times the observed miss <span class="math inline">\(e_t=y_t-\hat y_{t|t-1}\)</span>. This is the <strong>error-correction form</strong> from Session 15 on SES equations. The value <span class="math inline">\(\hat y_{t|t-1}\)</span> is the <strong>prior prediction</strong> because we make it before observing <span class="math inline">\(y_t\)</span>.</p>
-<p>The additive-error model, <span class="math inline">\(ETS(A,N,N)\)</span>, adds an observation equation. It describes the observation as the prior prediction plus a random surprise <span class="math inline">\(\varepsilon_t\)</span>, the <strong>innovation</strong>. In this model, <span class="math inline">\(\varepsilon_t=y_t-\hat y_{t|t-1}\)</span>, so the miss <span class="math inline">\(e_t\)</span> in the SES update is the same innovation:</p>
+<p>The additive-error model, <span class="math inline">\(ETS(A,N,N)\)</span>, adds an observation equation. It describes the observation as the prior prediction plus a random surprise <span class="math inline">\(\varepsilon_t\)</span>, the <strong>innovation</strong>: this quarter’s miss, a new value every quarter. Its standard deviation <span class="math inline">\(\sigma\)</span> is the typical size of those misses, one number for the whole model, which <code>ETS()</code> estimates. In this model, <span class="math inline">\(\varepsilon_t=y_t-\hat y_{t|t-1}\)</span>, so the miss <span class="math inline">\(e_t\)</span> in the SES update is the same innovation:</p>
 <p><span class="math display">\[
 \begin{align*}
 &amp;\text{Predict } y_t &amp;&amp; \hat y_{t|t-1}=\ell_{t-1}\\
@@ -2668,7 +2668,7 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td>The miss</td>
+<td>The miss, <span class="math inline">\(\varepsilon_t\)</span></td>
 <td>in trips: <span class="math inline">\(12.6-12.0=0.6\)</span> million</td>
 <td>as a share: <span class="math inline">\(0.6/12.0=0.05\)</span>, 5%</td>
 </tr>
@@ -2678,7 +2678,7 @@ window.Quarto = {
 <td><span class="math inline">\(12.0\times(1+0.35\times0.05)=12.21\)</span></td>
 </tr>
 <tr class="odd">
-<td>Spread of the next miss</td>
+<td>Typical size of the next miss, <span class="math inline">\(\sigma\)</span></td>
 <td>one size in trips, at any level</td>
 <td>a percentage of the prediction: larger in big quarters</td>
 </tr>
