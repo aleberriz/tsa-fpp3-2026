@@ -10,10 +10,10 @@ toc-depth: 6
 ---
 
 **Released:** Thursday 26 November 2026.
-**Due:** Wednesday 9 December 2026, 23:59, on Blackboard.
+**Due:** Friday 11 December 2026, 23:59, on Blackboard.
 
-Two weeks. The final exam is on Monday 14 December, so the deadline leaves the last week clear for
-revision.
+Just over two weeks. The final exam is on Monday 14 December, so the deadline leaves the weekend
+before it clear for revision.
 
 This is group work, in the same groups as Assignment 1. It receives detailed written feedback.
 
