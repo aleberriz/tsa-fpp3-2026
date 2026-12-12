@@ -2,7 +2,7 @@
 
 **Coverage:** The whole course, Sessions 1–19.
 
-**Format:** 20 multiple-choice questions, with four options on concept questions and five on calculations. Bring a **non-programmable, non-graphing calculator**. Notes and formula sheets are not allowed; formulas that are unreasonable to memorize will be supplied in the question.
+**Format:** 20 multiple-choice questions, with four options on concept questions and five on calculations. Bring a **non-programmable, non-graphing calculator**. You do not need to memorize formulas for the calculations: every formula a calculation question needs is printed in the question or on a formula sheet handed out with the exam paper. Notes and formula sheets of your own are not allowed.
 
 **Materials:** [Revision slides](session20_slides.html), [calculator practice](final_calculator_practice.html) with numeric checks, and the [toolbox reference](../19-ets-mle-model-selection/19_Toolbox_Reference.md) in the Session 19 folder. For decomposition, moving averages and the seasonal naive method, redo the [midterm calculations](../11-transformations-boxcox/midterm_calculations_review.md) in the Session 11 folder and compare your route with the [worked answers](../11-transformations-boxcox/midterm_calculations_worked.md).
 
