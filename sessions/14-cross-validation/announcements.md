@@ -27,7 +27,8 @@ what does not.
 - **Cheat sheets and study guides.** No notes or formula sheets are allowed in the final, as in the
   midterm. Before it you will get a study guide like the one in the midterm slides of Session 10 (what
   is on the exam, and a check-yourself list for each session). Any formula that is unreasonable to
-  memorize will be given in the question itself.
+  memorize will be given in the question itself. *Updated 12 December: for the final, a formula
+  sheet is now handed out with the paper; see the [Session 20 announcements](../20-final-exam/announcements.md).*
 - **The exam questions in advance.** No. The next section explains why.
 - **Less homework.** The homework stays, and the last section explains why it is there.
 - **Easier exams, and harder exams.** Both came up. The final has the midterm's format: 20
