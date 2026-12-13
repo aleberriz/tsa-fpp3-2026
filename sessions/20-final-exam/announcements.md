@@ -1,6 +1,8 @@
 # Session 20 announcements
 
-**Date:** Monday, 14 December 2026, 9:00–10:20 — IE Tower, room T-14.03
+**Date:** Monday, 14 December 2026, 9:00–10:20 — IE Tower, room T-15.02
+
+**Room changed (13 December).** The final is in **T-15.02**, not T-14.03 as announced earlier.
 
 ## Preparation for this class
 
